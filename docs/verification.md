@@ -4,7 +4,7 @@ Updated December 1, 2026 (India). All example requirements, releases, teams and 
 
 ## Open the acceptance workspaces
 
-Forge app `ari:cloud:ecosystem::app/2691b859-35ab-4aa7-8704-dc398ea1c4d5`. The current deployments are **2.6.0 production** and **2.8.0 development**. Both deployments passed Forge lint and the platform's manifest validation. Forge reported both installations on the latest major version.
+Forge app `ari:cloud:ecosystem::app/2691b859-35ab-4aa7-8704-dc398ea1c4d5`. The current deployments are **2.7.0 production** and **2.9.0 development**. Both deployments passed Forge lint and the platform's manifest validation. Forge reported both installations on the latest major version.
 
 | Environment | Workspace | Inspect |
 | --- | --- | --- |
@@ -26,6 +26,8 @@ On December 1, signed-in Chrome loaded the production and development project pa
 7. Signed-out REST requests for PEA-13 and the [Confluence policy](https://one-atlas-rvmn.atlassian.net/wiki/pages/viewpage.action?pageId=5177353) each returned HTTP 404. The public privacy notice and signed installer entry both returned HTTP 200.
 
 [Changed requirement](images/change.jpg) · [Verification plan](images/plan.jpg) · [Completed evidence history](images/evidence.jpg). These screenshots are from signed-in Jira production.
+
+The Journey and Verification plan screens matched the approved Cobalt & ice previews pixel-for-pixel on the desktop fixture. Both fit a 390-pixel viewport without horizontal overflow. Signed-in Jira displayed the ice-blue plan panel and black action buttons on both deployments.
 
 The earlier DNS issue cleared for the signed-in browser. On development, the sample source-link repair completed and opening PRL-1’s **Journey specification** led to Confluence page 1703937 on the correct site.
 
