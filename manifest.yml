@@ -1,0 +1,73 @@
+modules:
+  jira:issuePanel:
+    - key: verification-context
+      title: Verification brief
+      icon: resource:icons;mark.svg
+      resource: workspace
+      resolver:
+        function: resolver
+  jira:projectPage:
+    - key: journey-workspace
+      title: Pathway
+      resource: workspace
+      layout: blank
+      resolver:
+        function: resolver
+  rovo:mcp:
+    - key: pathway-briefs
+      name: Pathway
+      tools:
+        - verification-brief
+  action:
+    - key: verification-brief
+      name: Get verification brief
+      function: brief
+      actionVerb: GET
+      description: Read confirmed journey obligations, their current requirement
+        passages and recommended checks for an accessible Jira work item.
+      inputs:
+        issueKey:
+          title: Jira work item
+          type: string
+          required: true
+          description: The Jira work item key to review.
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: brief
+      handler: index.brief
+resources:
+  - key: icons
+    path: icons
+  - key: workspace
+    path: dist
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:page:confluence
+    - write:page:confluence
+    - read:space:confluence
+    - read:graph:issue:jira
+    - read:graph:project:jira
+    - storage:app
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  storage:
+    entities:
+      - name: workspace
+        attributes:
+          revision:
+            type: integer
+          data:
+            type: any
+  id: ari:cloud:ecosystem::app/2691b859-35ab-4aa7-8704-dc398ea1c4d5
