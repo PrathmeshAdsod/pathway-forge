@@ -39,7 +39,7 @@ export function service(port, storage) {
     );
     for (const [token, w] of Object.entries(s.work)) {
       if (!w.issue) {
-        work[token] = { pending: true };
+        work[token] = { pending: true, parentKey: issues.get(w.parent)?.key };
         continue;
       }
       try {
@@ -154,6 +154,12 @@ export function service(port, storage) {
         project: project.name,
         site: ctx.site,
         example: !!s.seed?.done,
+        pendingExample:
+          s.seed && !s.seed.done
+            ? {
+                scenario: s.seed.owner === ctx.account ? s.seed.scenario : null,
+              }
+            : null,
         graph: await graphSetting(),
         ...view,
       };
@@ -165,6 +171,10 @@ export function service(port, storage) {
       "Another change was saved. Refresh and review the current revision.",
     );
     if (action === "settings") {
+      assert(
+        !s.seed || s.seed.done,
+        "An example is being created. Resume it or choose another slot.",
+      );
       s.name = S.text.parse(p.name);
       s.build = S.text.parse(p.build);
     } else {
@@ -350,14 +360,12 @@ export function service(port, storage) {
         }
       } else if (action === "task") {
         const a = view.plan.activities.find((a) => a.token === p.token);
-        assert(
-          a,
-          "The verification plan changed. Refresh before creating work.",
-        );
-        const existing = s.work[a.token];
+        const token = z
+          .string()
+          .regex(/^[a-f0-9]{64}$/)
+          .parse(p.token);
+        const existing = s.work[token];
         if (existing?.issue) return { saved: true };
-        const parent = s.rows.find((r) => a.covers.includes(r.id));
-        assert(parent, "The activity requires a parent obligation.");
         if (existing) {
           if (!p.reconcile)
             throw Error(
@@ -365,12 +373,30 @@ export function service(port, storage) {
             );
           const i = await port.issue(S.issueRef.parse(p.reconcile));
           const m = await port.workMarker(i.id);
+          const parent =
+            existing.parent ||
+            s.rows.find((r) => a?.covers.includes(r.id))?.issue;
           assert(
-            m.value?.token === a.token && i.fields.parent?.id === parent.issue,
+            m.value?.token === token &&
+              i.fields.project.id === pid &&
+              (parent
+                ? i.fields.parent?.id === parent
+                : s.rows.some((r) => r.issue === i.fields.parent?.id)),
             "This work item belongs to another verification request.",
           );
-          s.work[a.token] = { issue: i.id, activity: a.id };
+          s.work[token] = {
+            issue: i.id,
+            ...(existing.activity || a?.id
+              ? { activity: existing.activity || a.id }
+              : {}),
+          };
         } else {
+          assert(
+            a,
+            "The verification plan changed. Refresh before creating work.",
+          );
+          const parent = s.rows.find((r) => a.covers.includes(r.id));
+          assert(parent, "The activity requires a parent obligation.");
           const type = S.id.parse(p.type);
           assert(
             (await port.types(pid)).some((t) => t.subtask && t.id === type),
@@ -389,7 +415,11 @@ export function service(port, storage) {
             "summary",
             ...(assignee ? ["assignee"] : []),
           ]);
-          s.work[a.token] = { pending: true };
+          s.work[a.token] = {
+            pending: true,
+            parent: parent.issue,
+            activity: a.id,
+          };
           await storage.save(scope, s, randomUUID());
           // Keep source passages out of Jira, where the audience can differ.
           let i;

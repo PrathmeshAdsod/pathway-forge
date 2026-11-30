@@ -214,6 +214,40 @@ test("two simultaneous mutations do not overwrite a winner", async () => {
   );
   assert.equal(results.filter((r) => r.status === "fulfilled").length, 1);
 });
+test("interrupted example reserves its slot and offers the owner a resume action", async () => {
+  const t = fixture(),
+    state = empty();
+  state.seed = { owner: t.scope.account, scenario: "exports" };
+  await t.store.save("project-42-journey-1", state, randomUUID());
+  assert.deepEqual((await t.read()).pendingExample, { scenario: "exports" });
+  assert.deepEqual(
+    (await t.app.dispatch("view", {}, { ...t.scope, account: "other" }))
+      .pendingExample,
+    { scenario: null },
+  );
+  await assert.rejects(
+    t.write("settings", { name: "Overwrite", build: "B" }),
+    /example is being created/,
+  );
+});
+test("a reserved subtask can be recovered after the build changes without a second create", async () => {
+  const t = fixture(),
+    v = await t.setup(),
+    token = v.plan.activities[0].token;
+  t.breakNetwork();
+  await assert.rejects(t.write("task", { token, type: "8" }), /interrupted/);
+  await t.write("settings", { name: v.name, build: "rc-next" });
+  assert.notEqual((await t.read()).plan.activities[0].token, token);
+  await assert.rejects(
+    t.write("task", { token, reconcile: "99" }),
+    /another verification request/,
+  );
+  t.port.workMarker = async () => ({ value: { token } });
+  await t.write("task", { token, reconcile: "99" });
+  assert.equal((await t.read()).work[token].key, "D-2");
+  assert.equal((await t.app.brief("99")).journeys[0].obligations.length, 1);
+  assert.equal(t.created(), 1);
+});
 test("correcting a confirmed obligation preserves the audit trail and invalidates prior observations", async () => {
   const t = fixture(),
     v = await t.setup(),

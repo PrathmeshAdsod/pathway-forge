@@ -18,7 +18,7 @@ Pathway is a Jira project workspace for QA leads and release managers coordinati
 
 An inaccessible source hides the entire shared journey until the caller can read it. A missing or ambiguous passage in an accessible document yields **Unknown** for the affected obligation. New builds and revised requirements reopen prior passes. Current failures, conflicting results, missing required checks and uncovered obligations are visible. The release lead owns the final decision.
 
-The planner minimizes total estimated person-minutes across coverable obligations for up to 14 candidate activities, including prerequisite costs and outstanding mandatory checks. Larger instances use weighted greedy coverage. The output distinguishes the method, reports unresolved obligations and explains why each check was included.
+The planner minimizes total estimated person-minutes across coverable obligations for up to 14 candidate activities, including prerequisite costs, outstanding mandatory checks and each activity with a current failure. Larger instances use weighted greedy coverage. The output distinguishes the method, reports unresolved obligations and explains why each check was included. When an independent single-obligation plan covers the same work at higher estimated cost, the UI displays both estimates.
 
 ## Development
 
@@ -40,5 +40,5 @@ Open a Jira project and select **Pathway**. Rebuild the Custom UI before deployi
 - Each project has four journey slots. A slot supports 20 obligations, 24 activities and 85,000 bytes of persisted state. Full slots explain how to continue in a new journey.
 - Supported source content includes headings, paragraphs, lists, links and common text marks. Opaque media, tables and unsupported macros require a supported passage. Refresh on demand. Baseline and recorded observations remain inspectable across source revisions.
 - A shared evidence record represents the reporter's observation. Imported JSON is attributed to its uploader. Verify the underlying execution in the linked system. Fictional sample runs are marked in the application.
-- Jira subtasks require an available subtask type and supported create fields. Persistent uncertainty after an upstream write requires reconciliation with the matching Jira key.
+- Jira subtasks require an available subtask type and supported create fields. Persistent uncertainty after an upstream write requires reconciliation with the matching Jira key, including after the release scope changes.
 - Graph and external MCP availability depend on the site's edition, permissions and admin settings. Source reads and the Jira issue panel work independently of those optional integrations.

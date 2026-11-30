@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { invoke, view } from "@forge/bridge";
+import { VerificationPlan } from "./VerificationPlan.jsx";
+import { PassageComparison } from "./PassageComparison.jsx";
 import { IssueBrief } from "./IssueBrief.jsx";
 import {
   F,
@@ -103,7 +105,7 @@ function App({ context }) {
     [msg, setMsg] = useState(""),
     [error, setError] = useState(""),
     [form, formSet] = useState(""),
-    [task, taskSet] = useState(null),
+    [evidenceCheck, setEvidenceCheck] = useState(""),
     [editing, setEditing] = useState(null);
   const lock = useRef(false);
   async function call(action, data = {}) {
@@ -141,7 +143,7 @@ function App({ context }) {
     setRid("");
     setTab("Journey");
     formSet("");
-    taskSet(null);
+    setEvidenceCheck("");
     run(refresh);
   }, [slot]);
   async function save(action, data) {
@@ -154,7 +156,7 @@ function App({ context }) {
       });
       await refresh();
       formSet("");
-      taskSet(null);
+      setEvidenceCheck("");
       setMsg(
         action === "task"
           ? "Jira work linked."
@@ -169,7 +171,13 @@ function App({ context }) {
   async function demo(input) {
     await run(async () => {
       for (let n = 0; n < 16; n++) {
-        const step = await call("demo", input);
+        let step;
+        try {
+          step = await call("demo", input);
+        } catch (error) {
+          await refresh();
+          throw error;
+        }
         setMsg(step.message);
         if (step.done) {
           await refresh();
@@ -192,7 +200,7 @@ function App({ context }) {
   const toTab = (t) => {
     setTab(t);
     formSet("");
-    taskSet(null);
+    setEvidenceCheck("");
   };
   return (
     <div className="shell">
@@ -277,6 +285,11 @@ function App({ context }) {
                     <i> / {rows.length}</i>
                   </strong>
                   <span>verified for this build</span>
+                  <div className="coverageRail" aria-hidden="true">
+                    {rows.map((r) => (
+                      <i key={r.id} className={r.status.toLowerCase()} />
+                    ))}
+                  </div>
                 </div>
               ) : (
                 <Trace />
@@ -391,32 +404,7 @@ function App({ context }) {
                             ].join(" / ")}{" "}
                             · {row.origin}
                           </small>
-                          <div
-                            className={
-                              "passages " + (row.changed ? "changed" : "")
-                            }
-                          >
-                            {row.changed && (
-                              <div>
-                                <small>Baseline · {row.baseline.version}</small>
-                                <p>
-                                  {row.baseline.parents?.length > 0 && (
-                                    <small>
-                                      {row.baseline.parents.join(" / ")}
-                                    </small>
-                                  )}
-                                  {row.baseline.text}
-                                </p>
-                              </div>
-                            )}
-                            <div>
-                              <small>Current · {row.version}</small>
-                              <p>
-                                {row.current?.text ||
-                                  "Passage missing, ambiguous or unsupported. Review the specification."}
-                              </p>
-                            </div>
-                          </div>
+                          <PassageComparison row={row} />
                           {v.example && row.current && (
                             <details key={row.id + row.version}>
                               <summary>
@@ -453,11 +441,11 @@ function App({ context }) {
                                 <div className="entry" key={i}>
                                   <strong>{entry.branch}</strong>
                                   <small>
-                                    {entry.team} � {entry.at}
+                                    {entry.team} · {entry.at}
                                   </small>
                                   <p>{entry.expected}</p>
                                   <blockquote>
-                                    {entry.baseline.heading} �{" "}
+                                    {entry.baseline.heading} ·{" "}
                                     {entry.baseline.text}
                                   </blockquote>
                                 </div>
@@ -492,161 +480,21 @@ function App({ context }) {
                     )}
                   </>
                 ) : tab === "Verification plan" ? (
-                  <section>
-                    <div className="line">
-                      <div>
-                        <h2>Verification plan</h2>
-                        <p>
-                          {v.plan.method} across confirmed checks and their
-                          prerequisites.
-                        </p>
-                      </div>
-                      <div className="effort">
-                        <strong>{v.plan.minutes}</strong> person-min
-                      </div>
-                    </div>
-                    {v.plan.gaps.length > 0 && (
-                      <div className="gap">
-                        <strong>Uncovered obligations</strong>
-                        <p>
-                          {v.plan.gaps
-                            .map((id) => rows.find((r) => r.id === id)?.branch)
-                            .join(" · ")}
-                          . Review the source or confirm a covering check.
-                        </p>
-                      </div>
-                    )}
-                    {!v.plan.activities.length && (
-                      <p>
-                        {outstanding
-                          ? "Add activities to cover outstanding work."
-                          : "There are no outstanding checks for the recorded scope."}
-                      </p>
-                    )}
-                    {v.plan.activities.map((a) => (
-                      <div className="activity" key={a.id}>
-                        <div>
-                          <strong>{a.name}</strong>
-                          <small>
-                            {a.team} · {a.minutes} min · {a.reason}
-                          </small>
-                          <p>
-                            {a.targets
-                              .map(
-                                (id) => rows.find((r) => r.id === id)?.branch,
-                              )
-                              .join(" + ")}
-                          </p>
-                        </div>
-                        {v.work[a.token]?.key ? (
-                          <Open
-                            href={v.site + "/browse/" + v.work[a.token].key}
-                          >
-                            {v.work[a.token].key}
-                          </Open>
-                        ) : (
-                          <button
-                            onClick={() =>
-                              run(async () => {
-                                const types = await call("types");
-                                taskSet({ a, types });
-                              })
-                            }
-                          >
-                            Review Jira task
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                    {task && (
-                      <form
-                        className="inset"
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          const f = new FormData(e.target);
-                          save("task", {
-                            token: task.a.token,
-                            type: f.get("type"),
-                            summary: f.get("summary"),
-                            assignToMe: f.has("me"),
-                            reconcile: f.get("reconcile"),
-                          });
-                        }}
-                      >
-                        <h3>Create linked verification work</h3>
-                        <p>
-                          {task.a.name} · Team {task.a.team}. Parent{" "}
-                          {
-                            rows.find((r) => task.a.covers.includes(r.id))
-                              ?.issueKey
-                          }
-                          .
-                        </p>
-                        {v.work[task.a.token]?.pending ? (
-                          <F label="Reconcile existing Jira key">
-                            <input name="reconcile" required />
-                          </F>
-                        ) : (
-                          <>
-                            <F label="Jira task summary">
-                              <input
-                                name="summary"
-                                required
-                                maxLength={160}
-                                defaultValue="Re-verify customer journey"
-                              />
-                            </F>
-                            <small>
-                              This title will be visible to people who can see
-                              the Jira subtask.
-                            </small>
-                            <F label="Subtask type">
-                              <select name="type" required>
-                                {task.types
-                                  .filter((x) => x.subtask)
-                                  .map((x) => (
-                                    <option key={x.id} value={x.id}>
-                                      {x.name}
-                                    </option>
-                                  ))}
-                              </select>
-                            </F>
-                            {!task.types.some((t) => t.subtask) && (
-                              <p>
-                                Enable a subtask work type in this Jira project.
-                              </p>
-                            )}
-                            <label>
-                              <input name="me" type="checkbox" defaultChecked />{" "}
-                              Assign to me (clear to use the project default)
-                            </label>
-                          </>
-                        )}
-                        <button className="primary">Confirm Jira work</button>
-                      </form>
-                    )}
-                    <h3>Linked verification work</h3>
-                    {Object.values(v.work).length ? (
-                      Object.entries(v.work).map(([k, w]) => (
-                        <p key={k}>
-                          {w.key ? (
-                            <Open href={v.site + "/browse/" + w.key}>
-                              {w.key}
-                            </Open>
-                          ) : w.pending ? (
-                            "Creation reserved"
-                          ) : (
-                            "Access restricted"
-                          )}
-                        </p>
-                      ))
-                    ) : (
-                      <small>Created tasks will appear here.</small>
-                    )}
-                  </section>
+                  <VerificationPlan
+                    key={v.revision}
+                    {...{ v, run, call, save }}
+                    onRecord={(id) => {
+                      toTab("Evidence");
+                      setEvidenceCheck(id);
+                    }}
+                  />
                 ) : tab === "Evidence" ? (
                   <div className="setup">
-                    <EvidenceForm key={v.revision} {...{ v, save }} />
+                    <EvidenceForm
+                      initialCheck={evidenceCheck}
+                      key={v.revision}
+                      {...{ v, save }}
+                    />
                     <section>
                       <h2>Evidence history</h2>
                       {rows

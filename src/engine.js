@@ -98,11 +98,8 @@ export function clauses(doc) {
   return result;
 }
 export function matchClause(anchor, sections) {
-  const byId = anchor.localId
+  const matches = anchor.localId
     ? sections.filter((c) => c.localId === anchor.localId)
-    : [];
-  const matches = byId.length
-    ? byId
     : sections.filter((c) => c.heading === anchor.heading);
   if (matches.length !== 1 || !matches[0].supported) return null;
   return matches[0];
@@ -155,6 +152,7 @@ export function evaluate(journey, documents) {
       version: doc?.version,
       status,
       missingMandatory,
+      failedChecks: [...new Set(failures.map((e) => e.check).filter(Boolean))],
       changed: !!current && revision(row, row.baseline) !== stamp,
       history,
     };
@@ -193,14 +191,13 @@ export function plan(rows, checks) {
   );
   const mandatory = new Set(
     candidates
-      .filter(
-        (c) =>
-          c.mandatory &&
-          known.some(
-            (r) =>
-              c.covers.includes(r.id) &&
-              (r.missingMandatory ?? [c.id]).includes(c.id),
-          ),
+      .filter((c) =>
+        known.some(
+          (r) =>
+            c.covers.includes(r.id) &&
+            (r.failedChecks?.includes(c.id) ||
+              (c.mandatory && (r.missingMandatory ?? [c.id]).includes(c.id))),
+        ),
       )
       .flatMap((c) => [...closure(c.id)]),
   );
@@ -262,17 +259,38 @@ export function plan(rows, checks) {
     }
   }
   const ordered = new Set([...chosen].flatMap((id) => [...closure(id)]));
+  const minutes = score(chosen).minutes;
+  let individualMinutes = null;
+  // Compare like-for-like coverage. Every selected check and prerequisite in
+  // the alternative must be runnable without a multi-obligation check.
+  if ([...chosen].some((id) => table.get(id).covers.length > 1)) {
+    const individual = sorted.filter((c) =>
+      [...closure(c.id)].every((id) => table.get(id).covers.length <= 1),
+    );
+    const available = new Set(individual.map((c) => c.id));
+    if ([...mandatory].every((id) => available.has(id))) {
+      const other = plan(rows, individual);
+      if (
+        other.gaps.length === outstanding.length - target.size &&
+        other.minutes > minutes
+      )
+        individualMinutes = other.minutes;
+    }
+  }
   return {
     method,
-    minutes: score(chosen).minutes,
+    minutes,
+    individualMinutes,
     activities: [...ordered].map((id) => ({
       ...table.get(id),
       targets: table.get(id).covers.filter((r) => weights.has(r)),
-      reason: mandatory.has(id)
-        ? "Required check or prerequisite"
-        : candidates.some((c) => c.id === id)
-          ? "Covers outstanding obligations"
-          : "Prerequisite",
+      reason: known.some((r) => r.failedChecks?.includes(id))
+        ? "Re-run a check with a current failure"
+        : mandatory.has(id)
+          ? "Required check or prerequisite"
+          : candidates.some((c) => c.id === id)
+            ? "Covers outstanding obligations"
+            : "Prerequisite",
     })),
     gaps: outstanding.filter((r) => !target.has(r.id)).map((r) => r.id),
   };

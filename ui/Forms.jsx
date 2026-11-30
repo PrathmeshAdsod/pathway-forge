@@ -26,6 +26,31 @@ export function Setup({ v, run, save, call, onDemo }) {
     [space, sp] = useState(""),
     [type, ty] = useState(""),
     [scenario, sc] = useState("returns");
+  if (v.pendingExample)
+    return (
+      <section className="example">
+        <h2>Example setup in progress</h2>
+        {v.pendingExample.scenario ? (
+          <>
+            <p>
+              Continue creating the linked Jira work and Confluence policy from
+              the last completed step.
+            </p>
+            <button
+              className="primary"
+              onClick={() => onDemo({ scenario: v.pendingExample.scenario })}
+            >
+              Resume example
+            </button>
+          </>
+        ) : (
+          <p>
+            The person who started this example can resume setup. Choose another
+            journey slot to start your own.
+          </p>
+        )}
+      </section>
+    );
   return (
     <div className="setup">
       <section>
@@ -423,8 +448,13 @@ export function CheckForm({ v, save }) {
     </section>
   );
 }
-export function EvidenceForm({ v, save }) {
-  const [check, setCheck] = useState(v.checks[0]?.id || ""),
+export function EvidenceForm({ v, save, initialCheck }) {
+  const [check, setCheck] = useState(
+      initialCheck ||
+        v.plan.activities.find((a) => a.targets.length)?.id ||
+        v.checks[0]?.id ||
+        "",
+    ),
     [mode, setMode] = useState("record");
   const selected = v.checks.find((x) => x.id === check),
     rows = v.rows.filter((r) => selected?.covers.includes(r.id) && r.stamp);
@@ -527,15 +557,15 @@ export function EvidenceForm({ v, save }) {
           <F label="Observed outcome">
             <textarea name="note" required maxLength="420" />
           </F>
-          <details>
+          <details
+            open={rows.some((r) => r.failedChecks.includes(check)) || undefined}
+          >
             <summary>Supersede earlier results for this check</summary>
             {rows.flatMap((r) =>
               r.history
                 .filter(
                   (e) =>
-                    e.check === check &&
-                    e.build === v.build &&
-                    e.stamp === r.stamp,
+                    e.check === check && e.applicability === "Current scope",
                 )
                 .map((e) => (
                   <label key={e.id}>
@@ -565,7 +595,7 @@ export function Revise({ row, doc, save }) {
     <section>
       <h2>Revise obligation</h2>
       <p>
-        {row.issueKey} � {doc.title}. Earlier evidence stays in the history of
+        {row.issueKey} · {doc.title}. Earlier evidence stays in the history of
         this source.
       </p>
       <form

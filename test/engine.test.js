@@ -105,6 +105,102 @@ test("unreadable tables, oversized text, and missing documents cannot verify", (
     assert.equal(clauses(body)[0].supported, false);
   assert.equal(evaluate(base, new Map()).rows[0].status, "Unknown");
 });
+test("replacing an anchored heading with a lookalike requires explicit review", () => {
+  const replacement = { ...original[0], localId: "replacement" };
+  assert.equal(run(base, [replacement, original[1]]).rows[0].status, "Unknown");
+  assert.equal(
+    matchClause({ heading: replacement.heading }, [replacement]),
+    replacement,
+  );
+});
+test("both planners require every actively failing check until explicitly superseded", () => {
+  for (const extra of [0, 15]) {
+    const failures = ["external", "manual"].map((id, i) => ({
+      ...checks[0],
+      id,
+      minutes: 20 + i,
+      requires: ["setup"],
+    }));
+    const duplicates = Array.from({ length: extra }, (_, i) => ({
+      ...checks[0],
+      id: "cheap" + i,
+      minutes: 1,
+    }));
+    const all = [
+      ...checks,
+      { id: "setup", covers: [], minutes: 2 },
+      ...failures,
+      ...duplicates,
+    ];
+    const observations = failures.map((c) => ({
+      ...base.evidence[0],
+      id: "fail-" + c.id,
+      check: c.id,
+      result: "fail",
+    }));
+    const active = run({
+      ...base,
+      checks: all,
+      evidence: [...base.evidence, ...observations],
+    });
+    assert.equal(active.rows[0].status, "Conflicting");
+    assert.equal(active.plan.minutes, 43);
+    assert.deepEqual(
+      active.plan.activities.map((c) => c.id),
+      ["setup", "external", "manual"],
+    );
+    const corrected = observations.map((e) => ({
+      ...e,
+      id: "rerun-" + e.id,
+      result: "pass",
+      supersedes: [e.id],
+    }));
+    const resolved = run({
+      ...base,
+      checks: all,
+      evidence: [...base.evidence, ...observations, ...corrected],
+    });
+    assert.equal(resolved.verified, 2);
+    assert.equal(resolved.plan.minutes, 0);
+    assert.equal(
+      run({
+        ...base,
+        checks: all,
+        evidence: [...base.evidence, { ...observations[0], build: "old" }],
+      }).plan.minutes,
+      0,
+    );
+  }
+});
+test("individual effort compares equivalent coverage and counts shared setup once", () => {
+  const rows = ["a", "b"].map((id) => ({ id, status: "Missing" }));
+  const setup = { id: "setup", covers: [], minutes: 3 };
+  const singles = rows.map((r) => ({
+    id: r.id,
+    covers: [r.id],
+    minutes: 12,
+    requires: ["setup"],
+  }));
+  const shared = { id: "shared", covers: ["a", "b"], minutes: 16 };
+  const r = plan(rows, [shared, setup, ...singles]);
+  assert.equal(r.minutes, 16);
+  assert.equal(r.individualMinutes, 27);
+  assert.equal(plan(rows, [shared, setup, singles[0]]).individualMinutes, null);
+  assert.equal(
+    plan(rows, [{ ...shared, mandatory: true }, setup, ...singles])
+      .individualMinutes,
+    null,
+  );
+  assert.equal(
+    plan(rows, [
+      shared,
+      setup,
+      singles[0],
+      { ...singles[1], requires: ["shared"] },
+    ]).individualMinutes,
+    null,
+  );
+});
 test("a completed check on a previous build is stale", () =>
   assert.equal(run({ ...base, build: "rc2" }).verified, 0));
 test("moving a stable section under a different policy changes its scope", () => {

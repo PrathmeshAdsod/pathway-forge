@@ -36,6 +36,7 @@ header {
   color: #4c626c;
 }
 .slot {
+  white-space: nowrap;
   margin-left: auto;
   display: flex;
   align-items: center;
@@ -418,6 +419,103 @@ legend {
 }
 .field textarea {
   min-height: 75px;
+}
+.slot select {
+  width: auto;
+}
+.coverageRail {
+  display: flex;
+  justify-content: flex-end;
+  gap: 3px;
+  margin-top: 8px;
+}
+.coverageRail i {
+  flex: 1;
+  max-width: 32px;
+  height: 5px;
+  background: #87969c;
+  border-radius: 2px;
+}
+.coverageRail .verified {
+  background: #36765e;
+}
+.coverageRail .stale {
+  background: #b27a28;
+}
+.coverageRail .failed,
+.coverageRail .conflicting {
+  background: #a24154;
+}
+.passages mark {
+  border-radius: 3px;
+  padding: 0 2px;
+  background: #b8e5cc;
+  color: #17472d;
+  font-weight: 700;
+}
+.passages > div:first-child mark {
+  background: #f2d9b7;
+  color: #5c3e16;
+}
+.planOverview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  background: #eaf2ed;
+  border: 1px solid #c9dbd0;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+.planIntro,
+.effortChart {
+  padding: clamp(14px, 2.4vw, 30px);
+}
+.planIntro p {
+  margin-bottom: 12px;
+}
+.planMinutes {
+  display: block;
+  color: #174c3c;
+  font-size: 38px;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+.planMinutes span {
+  font-size: 17px;
+  letter-spacing: 0;
+}
+.effortChart {
+  background: #f4f7f3;
+}
+.effortChart h3 {
+  margin: 0 0 12px;
+}
+.barLabel {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+.barTrack {
+  height: 7px;
+  border-radius: 3px;
+  margin: 4px 0 9px;
+  background: #dfe8e1;
+}
+.barTrack i {
+  display: block;
+  background: #7c8e88;
+  border-radius: inherit;
+  height: 100%;
+}
+.chosenBar i {
+  background: #31765d;
+}
+.activityActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
 }
 .pair {
   display: grid;

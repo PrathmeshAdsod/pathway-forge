@@ -6,11 +6,11 @@ Sign in as a site administrator, select a site with Jira and Confluence, and con
 
 ## Watch a requirement change
 
-1. Choose an empty journey slot, **Choose example**, **E-commerce returns**, a writable space and a standard Jira work type. Select **Create or resume example** once. Setup creates four actual Jira items, a Confluence policy and four clearly marked fictional baseline observations. An interrupted setup resumes in the same slot.
+1. Choose an empty journey slot, **Choose example**, **E-commerce returns**, a writable space and a standard Jira work type. Select **Create or resume example** once. Setup creates four actual Jira items, a Confluence policy and four clearly marked fictional baseline observations. After an interruption, open the same slot and choose **Resume example**.
 2. Select **Self-service partial return**. Under **Edit example passage in Confluence**, change the partial-return window from 30 days to 14 and publish. This writes a new version of the actual Confluence page. You can also edit the page in Confluence and select **Refresh**.
 3. Self-service and assisted partial returns become stale. Full returns and cancellation retain their recorded passes. Open **Verification plan**. The two affected branches share one 16-person-minute activity. Running their individual checks would total 24 person-minutes.
 4. Choose **Review Jira task**, inspect the parent, choose a supported subtask type and confirm assignment. Open the linked task in Jira. On its issue view, open **Verification brief** under Apps.
-5. After exercising the checks, open **Evidence**, select the shared activity and record each branch you observed. Include an execution URL and outcome. Refresh and inspect the current statuses and evidence history. A judge simulating a run should identify it as a fictional observation.
+5. After exercising the checks, choose **Record results** on the shared plan activity. Record each branch you observed. Include an execution URL and outcome. Refresh and inspect the current statuses and evidence history. A judge simulating a run should identify it as a fictional observation. Try passing one branch and failing the other. The failed check stays in the plan. After a successful re-run, explicitly select the old failure under **Supersede earlier results for this check** and inspect both observations in the history.
 
 ## Try your own work
 
