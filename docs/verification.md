@@ -4,14 +4,30 @@ Updated December 1, 2026 (India). All example requirements, releases, teams and 
 
 ## Open the acceptance workspaces
 
-Forge app `ari:cloud:ecosystem::app/2691b859-35ab-4aa7-8704-dc398ea1c4d5`. The current deployments are **2.5.0 production** and **2.7.0 development**. Both deployments passed Forge lint and the platform's manifest validation. Forge reported both installations on the latest major version.
+Forge app `ari:cloud:ecosystem::app/2691b859-35ab-4aa7-8704-dc398ea1c4d5`. The current deployments are **2.6.0 production** and **2.8.0 development**. Both deployments passed Forge lint and the platform's manifest validation. Forge reported both installations on the latest major version.
 
 | Environment | Workspace | Inspect |
 | --- | --- | --- |
-| Production | [Pathway Export Acceptance in Jira](https://one-atlas-rvmn.atlassian.net/jira/software/projects/PEA/apps/2691b859-35ab-4aa7-8704-dc398ea1c4d5/6d35c31a-a2cb-4cfb-8ca7-1834858b7023) | Slot 1 is a manually authored partner export journey. Slot 2 is the data-export sample. Slot 3 is the returns sample with the 30-to-14-day change already applied. Slot 4 is empty. |
+| Production | [Pathway Export Acceptance in Jira](https://one-atlas-rvmn.atlassian.net/jira/software/projects/PEA/apps/2691b859-35ab-4aa7-8704-dc398ea1c4d5/6d35c31a-a2cb-4cfb-8ca7-1834858b7023) | Slot 1 is a manually authored partner export journey. Slot 2 is the data-export sample. Slot 3 is the returns sample with the 30-to-14-day change already applied. Slot 4 contains the completed 21-day exercise and subtask PEA-13. |
 | Development | [Pathway Release Lab in Jira](https://prathmeshadsod.atlassian.net/jira/software/projects/PRL/apps/2691b859-35ab-4aa7-8704-dc398ea1c4d5/6fd2d862-9d65-4c73-9c35-546bcb3113ee) | Slot 1 contains the original returns exercise, including the real verification subtask PRL-5. |
 
 Both have Jira as the required product and Confluence connected. One administrator account exercised both installations. The signed production link opened Atlassian's installation screen. Both offered sites already had Pathway from the CLI acceptance runs. A clean installation through the signed link on a judge-owned site is an outstanding independent check. [Judge installer and instructions](judges.md)
+
+## Production release rehearsal
+
+On December 1, signed-in Chrome loaded the production and development project pages on the existing sites. Production slot 3 retained the 30-to-14-day example for the presentation. A fresh run in slot 4 used a different threshold:
+
+1. From the empty slot, the app created four Jira work items (PEA-9 through PEA-12), four labeled sample observations and a Confluence policy. All four obligations initially had current evidence.
+2. Publishing a change from 30 to **21 days** created version 2 of the policy. Only self-service and assisted partial returns reopened. The two other obligations retained their passes. One shared activity totaled 16 estimated person-minutes against 24 for the two individual checks.
+3. The app created [PEA-13](https://one-atlas-rvmn.atlassian.net/browse/PEA-13) under PEA-9. A simulated observation passed self-service and failed assisted refunds. The planner retained the failed activity. On PEA-13, **View app actions → Verification brief** displayed both results, the current 21-day passage, the source link and the recommended work.
+4. A second passing observation left the assisted branch **Conflicting**. Explicitly superseding the initial failure brought the release to **4/4**. Reloading Jira preserved zero outstanding minutes and the subtask link. The failure remained in evidence history.
+5. An external MCP client read the same subtask on either side of the correction. The first read showed Verified and Failed with one 16-minute check (4.776 seconds). The second showed both Verified and zero checks (2.444 seconds). The nonexistent key PEA-999998 produced a tool error. These timings exclude OAuth.
+6. The final production release reloaded both the project page and the Jira issue panel. **Refresh brief** retrieved both verified branches from PEA-13. From **Evidence**, a JSON receipt for an old build was rejected. A current receipt was accepted and submitting it again left the history at nine observations.
+7. Signed-out REST requests for PEA-13 and the [Confluence policy](https://one-atlas-rvmn.atlassian.net/wiki/pages/viewpage.action?pageId=5177353) each returned HTTP 404. The public privacy notice and signed installer entry both returned HTTP 200.
+
+[Changed requirement](images/change.jpg) · [Verification plan](images/plan.jpg) · [Completed evidence history](images/evidence.jpg). These screenshots are from signed-in Jira production.
+
+The earlier DNS issue cleared for the signed-in browser. On development, the sample source-link repair completed and opening PRL-1’s **Journey specification** led to Confluence page 1703937 on the correct site.
 
 ## Deployed acceptance evidence
 
@@ -37,21 +53,20 @@ python scripts/mcp_acceptance.py 2691b859-35ab-4aa7-8704-dc398ea1c4d5 ISSUE-KEY 
 
 `npm ci && npm run check` runs the tests, seeded benchmark and production UI build. All 28 tests passed. The production dependency audit reported zero known vulnerabilities. The engine tests cover normalization, heading movement, deletion, ambiguity, selective invalidation, conflicting observations, mandatory checks, gaps and the exact/heuristic boundary. The adapter-backed service tests use controlled doubles for restriction, concurrent edits, write reservation, lost responses, duplicate requests, import, provenance and correction history. They do not exercise a second human identity. For each sample domain an integration test starts from an empty store, resumes a lost create response, changes the source, checks the plan, creates a subtask, records a mixed result, explicitly supersedes a failure, and reads the resulting engineer brief through the service used by MCP.
 
-`npm run benchmark` uses seed 92741. The exact planner matched independent exhaustive enumeration in all 180 small cases, including prerequisite and mandatory constraints. Across 707 passage observations it classified 227 changed, 368 preserved and 112 unavailable correctly. On Windows with Node 24.22.3, one run measured 0.035 ms median and 0.290 ms p95 planner time. Timing covers the planner alone. These cases have two to six obligations and three to eight checks. They do not validate real-world labor savings or the quality of large heuristic plans.
+`npm run benchmark` uses seed 92741. The exact planner matched independent exhaustive enumeration in all 180 small cases, including prerequisite and mandatory constraints. Across 707 passage observations it classified 227 changed, 368 preserved and 112 unavailable correctly. On Windows with Node 24.22.3, one run measured 0.026 ms median and 0.120 ms p95 planner time. Timing covers the planner alone. These cases have two to six obligations and three to eight checks. They do not validate real-world labor savings or the quality of large heuristic plans.
 
-Earlier releases of the native project page were exercised and visually reviewed in signed-in desktop Chrome. A separate local Chrome rendering of the same frontend against in-memory test adapters checked the narrow layout at 390 × 844, task-title review, recording both results from one check and revising a previously verified obligation. The shared run brought the fixture to 4/4 and revising one expectation reopened just that obligation. The narrow layout had no document-level horizontal overflow. The branch rail scrolls horizontally. In the December 1 local browser run, the shared check produced one pass and one failure. The plan retained that 16-minute check for the failed branch despite its 12-minute alternative. A subsequent explicit correction brought the release to 4/4 with zero outstanding minutes. The superseded failure and the linked test subtask remained inspectable.
+The production project page was exercised and visually reviewed in signed-in desktop Chrome. A separate local Chrome rendering of the same frontend against in-memory test adapters checked the narrow layout at 390 × 844, task-title review, recording both results from one check and revising a previously verified obligation. The shared run brought the fixture to 4/4 and revising one expectation reopened just that obligation. The narrow layout had no document-level horizontal overflow. The branch rail scrolls horizontally. In the December 1 local browser run, the shared check produced one pass and one failure. The plan retained that 16-minute check for the failed branch despite its 12-minute alternative. A subsequent explicit correction brought the release to 4/4 with zero outstanding minutes. The superseded failure and the linked test subtask remained inspectable.
 
 ## Remaining verification limits
 
-- On the Jio hotspot, Windows DNS returned **DNS operation refused** for the exact production Forge iframe hostname. Google Public DNS resolved the hostname to CloudFront. A signed-in production reload still timed out establishing the iframe bridge, while the real MCP client succeeded on the same site. Cold loading this UI release in signed-in Jira remains open.
-- No second user's permission revocation or installer click-through was available. The live missing-key test and controlled permission-revocation tests are distinct. Concurrent writes and duplicate Jira creates were exercised with controlled adapters.
-- Earlier development sample Jira remote links were created before the site-origin correction. The app can rebuild those four links from **Configure → Context discovery settings → Refresh example source links**. The production samples were created using the corrected site origin.
+- Both existing sites already have Pathway. The signed link reached the real site picker, and Forge CLI installed and connected both environments. A first installation through the signed link on a judge-owned site remains unobserved.
+- The owner has one Atlassian identity. Live anonymous reads, a missing-key MCP call and controlled permission-revocation tests passed. An authenticated second user's access after revocation remains untested. Concurrent writes and lost Jira responses were exercised with controlled adapters.
 
 ## Judging review
 
 | Criterion | Evidence and limitation |
 | --- | --- |
-| Technological implementation | The independent journey, graph receipt, constrained optimizer and external MCP before/after all exercised the deployed backend. Cold-load confirmation and independent permissions remain the release checks. |
+| Technological implementation | The independent journey, graph receipt, constrained optimizer and external MCP before/after all exercised the deployed backend. Production reload, the subtask brief and the external before/after check passed. Independent installation and a second identity remain open. |
 | Design | The branch rail, scoped before/after passage and shared-check plan explain the release decision. Tenants with unavailable sources see access guidance. Desktop received live testing and narrow layout received fixture testing. |
 | Potential impact | The returns example avoids 8 estimated person-minutes of duplicate checks while preserving the unaffected branches. Team-supplied estimates and fictional cases cannot establish customer ROI. |
 | Innovation | A changed clause reopens specific customer outcomes across teams. The same obligations drive a workload calculation, Jira action and current engineer brief. Users define and confirm the semantic relationships. |

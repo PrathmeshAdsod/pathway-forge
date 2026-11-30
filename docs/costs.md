@@ -1,5 +1,9 @@
 # Operating costs
 
+## December 1 release check
+
+The Pathway developer console displayed **USD 0 total charge and USD 0 forecasted charge** at inspection. It showed 42.6955 GB-seconds of compute, 0.0002 GB of key-value reads, 0.0002 GB of writes and zero Forge LLM input or output credits. Console reporting can lag recent requests. [App usage and charges](https://developer.atlassian.com/console/myapps/2691b859-35ab-4aa7-8704-dc398ea1c4d5/usage)
+
 ## Observed on November 30, 2026
 
 The Forge Developer Console showed the following. Atlassian says its usage view can lag by one hour. Figures include earlier activity within the displayed billing period.

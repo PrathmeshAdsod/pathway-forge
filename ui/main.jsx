@@ -31,6 +31,13 @@ const Badge = ({ status }) => (
     {status}
   </span>
 );
+const saveNotices = {
+  task: "Jira work linked.",
+  editExample: "Published to Confluence and refreshed.",
+  evidence: "Observations saved. Journey statuses updated.",
+  import: "Run imported. Journey statuses updated.",
+  repairExample: "Example source links refreshed.",
+};
 function Mark() {
   return (
     <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
@@ -157,13 +164,7 @@ function App({ context }) {
       await refresh();
       formSet("");
       setEvidenceCheck("");
-      setMsg(
-        action === "task"
-          ? "Jira work linked."
-          : action === "editExample"
-            ? "Published to Confluence and refreshed."
-            : "Saved and verified against current sources.",
-      );
+      setMsg(saveNotices[action] || "Changes saved.");
       if (action === "settings" || action === "row" || action === "editExample")
         setTab("Journey");
     });
@@ -620,7 +621,10 @@ function App({ context }) {
                               <strong>{c.name}</strong>
                               <small>
                                 {c.minutes} min · {c.team} · {c.covers.length}{" "}
-                                obligations{c.mandatory ? " · Mandatory" : ""}
+                                {c.covers.length === 1
+                                  ? "obligation"
+                                  : "obligations"}
+                                {c.mandatory ? " · Mandatory" : ""}
                               </small>
                             </span>
                             {!rows.some((r) =>

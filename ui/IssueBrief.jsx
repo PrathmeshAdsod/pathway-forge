@@ -2,18 +2,46 @@ import React, { useEffect, useState } from "react";
 import { invoke } from "@forge/bridge";
 import { Open } from "./Forms.jsx";
 export function IssueBrief() {
-  const [result, set] = useState(null),
-    [error, fail] = useState("");
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+  const [request, setRequest] = useState(0);
   useEffect(() => {
+    let active = true;
     invoke("issuePanel")
-      .then(set)
-      .catch((e) => fail(e.message));
-  }, []);
-  if (error) return <p role="alert">{error}</p>;
-  if (!result) return <p role="status">Checking journey sources…</p>;
+      .then((value) => {
+        if (active) setResult(value);
+      })
+      .catch((e) => {
+        if (active) setError(e.message || "The brief could not be loaded.");
+      });
+    return () => {
+      active = false;
+    };
+  }, [request]);
+  function refresh() {
+    setResult(null);
+    setError("");
+    setRequest((n) => n + 1);
+  }
+  if (!result)
+    return (
+      <main className="shell">
+        {error ? (
+          <>
+            <p role="alert">{error}</p>
+            <button onClick={refresh}>Retry brief</button>
+          </>
+        ) : (
+          <p role="status">Checking journey sources…</p>
+        )}
+      </main>
+    );
   return (
     <main className="shell">
-      <h2>{result.issue} verification brief</h2>
+      <div className="line">
+        <h2>{result.issue} verification brief</h2>
+        <button onClick={refresh}>Refresh brief</button>
+      </div>
       {!result.journeys.length && (
         <p>
           No accessible journey obligations reference this item. Open Pathway in
