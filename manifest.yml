@@ -53,6 +53,13 @@ permissions:
     - read:graph:project:jira
     - storage:app
 app:
+  rovo:
+    tag: pathway
+    description: Read current journey obligations, requirement changes and verification checks for a Jira item.
+    keywords:
+      - verification
+      - release
+      - journey
   runtime:
     name: nodejs24.x
     memoryMB: 256
